@@ -3,30 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chemický Trenažér - Finálna Verzia</title>
+    <title>Chemický Trenažér v1.1</title>
     <style>
         body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f2f5; margin: 0; display: flex; justify-content: center; padding: 10px; }
-        .card { background: white; max-width: 500px; width: 100%; padding: 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.15); text-align: center; }
+        .card { background: white; max-width: 500px; width: 100%; padding: 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.15); text-align: center; position: relative; }
         
         .stats { display: flex; justify-content: space-around; font-weight: bold; margin-bottom: 15px; background: #f9f9f9; padding: 10px; border-radius: 8px; border: 1px solid #eee; }
         
         .settings { background: #f8f9fa; padding: 15px; border-radius: 8px; text-align: left; font-size: 0.9em; margin-bottom: 15px; border: 1px solid #ddd; }
         
-        /* OPRAVA ZAROVNANIA CHECKBOXOV */
-        .settings label {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            cursor: pointer;
-            margin: 8px 0;
-            line-height: 1;
-        }
-        .settings input[type="checkbox"] {
-            width: 18px;
-            height: 18px;
-            margin: 0;
-            cursor: pointer;
-        }
+        /* Zarovnanie checkboxov */
+        .settings label { display: flex; align-items: center; gap: 12px; cursor: pointer; margin: 8px 0; line-height: 1; }
+        .settings input[type="checkbox"] { width: 18px; height: 18px; margin: 0; cursor: pointer; }
 
         .table-scroll { overflow-x: auto; margin-bottom: 15px; }
         table { width: 100%; border-collapse: collapse; min-width: 350px; font-size: 0.85em; }
@@ -40,15 +28,15 @@
         }
 
         #ox_line { color: #e74c3c; font-weight: bold; font-size: 1.4rem; min-height: 1.6rem; margin-bottom: 10px; }
-        #form_line { font-size: 3.5rem; font-weight: bold; color: #2c3e50; line-height: 1; }
-        .sub { font-size: 1.8rem; vertical-align: sub; }
+        #form_line { font-size: 3.2rem; font-weight: bold; color: #2c3e50; line-height: 1; }
+        .sub { font-size: 1.6rem; vertical-align: sub; }
         
         .invisible { visibility: hidden; }
 
         input[type="text"] { width: 100%; padding: 15px; border: 2px solid #3498db; border-radius: 8px; font-size: 1.2rem; box-sizing: border-box; margin-bottom: 12px; outline: none; }
-        button { width: 100%; padding: 15px; background: #2c3e50; color: white; border: none; border-radius: 8px; font-weight: bold; font-size: 1.2rem; cursor: pointer; transition: 0.2s; }
-        button:active { transform: scale(0.98); }
+        button { width: 100%; padding: 15px; background: #2c3e50; color: white; border: none; border-radius: 8px; font-weight: bold; font-size: 1.2rem; cursor: pointer; }
         .msg { margin-top: 15px; padding: 15px; border-radius: 8px; font-weight: bold; display: none; font-size: 1.1rem; }
+        .version { font-size: 0.7em; color: #bbb; margin-top: 20px; }
     </style>
 </head>
 <body>
@@ -71,6 +59,7 @@
         <label><input type="checkbox" id="m_o" checked> Oxidy</label>
         <label><input type="checkbox" id="m_s" checked> Sulfidy</label>
         <label><input type="checkbox" id="m_h" checked> Halogenidy</label>
+        <label><input type="checkbox" id="m_hy" checked> Hydroxidy</label>
     </div>
 
     <div class="table-scroll" id="tab-area">
@@ -88,11 +77,13 @@
     <input type="text" id="ans" placeholder="Zadaj názov..." autocomplete="off">
     <button id="btn" onclick="check()">Overiť</button>
     <div id="fb" class="msg"></div>
+    
+    <div class="version">verzia 1.1.0 (hydroxidy update)</div>
 </div>
 
 <script>
     const db = [
-        // OXIDY (10)
+        // OXIDY
         { n: 'oxid sodný', f: 'Na<span class="sub">2</span>O', o: 'I &nbsp;&nbsp; -II' },
         { n: 'oxid vápenatý', f: 'CaO', o: 'II &nbsp; -II' },
         { n: 'oxid hlinitý', f: 'Al<span class="sub">2</span>O<span class="sub">3</span>', o: 'III &nbsp; -II' },
@@ -103,7 +94,7 @@
         { n: 'oxid osmičelý', f: 'OsO<span class="sub">4</span>', o: 'VIII &nbsp; -II' },
         { n: 'oxid horečnatý', f: 'MgO', o: 'II &nbsp; -II' },
         { n: 'oxid strieborný', f: 'Ag<span class="sub">2</span>O', o: 'I &nbsp;&nbsp; -II' },
-        // SULFIDY (10)
+        // SULFIDY
         { n: 'sulfid draselný', f: 'K<span class="sub">2</span>S', o: 'I &nbsp;&nbsp; -II' },
         { n: 'sulfid zinočnatý', f: 'ZnS', o: 'II &nbsp; -II' },
         { n: 'sulfid hlinitý', f: 'Al<span class="sub">2</span>S<span class="sub">3</span>', o: 'III &nbsp; -II' },
@@ -114,7 +105,7 @@
         { n: 'sulfid meďnatý', f: 'CuS', o: 'II &nbsp; -II' },
         { n: 'sulfid fosforečný', f: 'P<span class="sub">2</span>S<span class="sub">5</span>', o: 'V &nbsp;&nbsp; -II' },
         { n: 'sulfid kremičitý', f: 'SiS<span class="sub">2</span>', o: 'IV &nbsp; -II' },
-        // HALOGENIDY (10)
+        // HALOGENIDY
         { n: 'chlorid sodný', f: 'NaCl', o: 'I &nbsp;&nbsp; -I' },
         { n: 'chlorid vápenatý', f: 'CaCl<span class="sub">2</span>', o: 'II &nbsp;&nbsp; -I' },
         { n: 'bromid hlinitý', f: 'AlBr<span class="sub">3</span>', o: 'III &nbsp;&nbsp; -I' },
@@ -124,7 +115,18 @@
         { n: 'chlorid draselný', f: 'KCl', o: 'I &nbsp;&nbsp; -I' },
         { n: 'jodid strieborný', f: 'AgI', o: 'I &nbsp;&nbsp; -I' },
         { n: 'chlorid železitý', f: 'FeCl<span class="sub">3</span>', o: 'III &nbsp;&nbsp; -I' },
-        { n: 'bromid olovnatý', f: 'PbBr<span class="sub">2</span>', o: 'II &nbsp;&nbsp; -I' }
+        { n: 'bromid olovnatý', f: 'PbBr<span class="sub">2</span>', o: 'II &nbsp;&nbsp; -I' },
+        // HYDROXIDY (Nové)
+        { n: 'hydroxid sodný', f: 'NaOH', o: 'I &nbsp;&nbsp; -I' },
+        { n: 'hydroxid draselný', f: 'KOH', o: 'I &nbsp;&nbsp; -I' },
+        { n: 'hydroxid vápenatý', f: 'Ca(OH)<span class="sub">2</span>', o: 'II &nbsp;&nbsp; -I' },
+        { n: 'hydroxid horečnatý', f: 'Mg(OH)<span class="sub">2</span>', o: 'II &nbsp;&nbsp; -I' },
+        { n: 'hydroxid hlinitý', f: 'Al(OH)<span class="sub">3</span>', o: 'III &nbsp;&nbsp; -I' },
+        { n: 'hydroxid železitý', f: 'Fe(OH)<span class="sub">3</span>', o: 'III &nbsp;&nbsp; -I' },
+        { n: 'hydroxid železnatý', f: 'Fe(OH)<span class="sub">2</span>', o: 'II &nbsp;&nbsp; -I' },
+        { n: 'hydroxid meďnatý', f: 'Cu(OH)<span class="sub">2</span>', o: 'II &nbsp;&nbsp; -I' },
+        { n: 'hydroxid zinočnatý', f: 'Zn(OH)<span class="sub">2</span>', o: 'II &nbsp;&nbsp; -I' },
+        { n: 'hydroxid amónny', f: 'NH<span class="sub">4</span>OH', o: 'I &nbsp;&nbsp; -I' }
     ];
 
     let cur = db[0], mode = 0, ok = 0, fail = 0;
@@ -137,7 +139,8 @@
         let pool = db.filter(item => {
             if (item.n.includes('oxid') && document.getElementById('m_o').checked) return true;
             if (item.n.includes('sulfid') && document.getElementById('m_s').checked) return true;
-            if (item.n.includes('id') && !item.n.includes('oxid') && !item.n.includes('sulfid') && document.getElementById('m_h').checked) return true;
+            if (item.n.includes('id') && !item.n.includes('oxid') && !item.n.includes('sulfid') && !item.n.includes('hydroxid') && document.getElementById('m_h').checked) return true;
+            if (item.n.includes('hydroxid') && document.getElementById('m_hy').checked) return true;
             return false;
         });
 
@@ -158,13 +161,9 @@
         if (mode === 0) {
             let u = document.getElementById('ans').value.trim().toLowerCase();
             if (!u) return;
-            
-            // Po overení vždy ukážeme oxidačné čísla ako nápovedu
             document.getElementById('ox_line').classList.remove('invisible');
-            
             let f = document.getElementById('fb');
             f.style.display = "block";
-            
             if (u === cur.n.toLowerCase()) {
                 f.innerHTML = "✅ Správne!";
                 f.style.background = "#d4edda"; f.style.color = "#155724";
@@ -174,16 +173,13 @@
                 f.style.background = "#f8d7da"; f.style.color = "#721c24";
                 fail++;
             }
-            
             document.getElementById('s_o').innerText = ok;
             document.getElementById('s_f').innerText = fail;
             document.getElementById('s_t').innerText = ok + fail;
             document.getElementById('ans').disabled = true;
             document.getElementById('btn').innerText = "Ďalšia zlúčenina";
             mode = 1;
-        } else {
-            next();
-        }
+        } else { next(); }
     }
 
     document.getElementById('ans').addEventListener("keyup", (e) => { if(e.key==="Enter") check(); });
